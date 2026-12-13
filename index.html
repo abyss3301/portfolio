@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="Abyss — Derek Stevenson's cybersecurity learning journal."
+  >
+  <title>Abyss | Derek Stevenson</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #030604;
+      --panel: #09120c;
+      --panel-2: #0d1a11;
+      --text: #e6fff0;
+      --muted: #9bc7ad;
+      --green: #00ff7f;
+      --green-soft: #00ff7f22;
+      --accent: #b6ff3b;
+      --danger: #ff4d79;
+      --border: #17432a;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, "Courier New",
+        monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(
+        ellipse at 50% -10%, #05361d 0, transparent 60%
+      );
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    /* Very light scanlines for atmosphere without hurting readability */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(0, 0, 0, .1) 4px
+      );
+    }
+
+    a { color: var(--green); }
+
+    button, input, select, textarea { font: inherit; }
+
+    button, .button {
+      display: inline-block;
+      padding: .7rem 1.1rem;
+      border: 1px solid var(--green);
+      border-radius: 3px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: .85rem;
+      transition: background .2s, box-shadow .2s, color .2s;
+    }
+
+    button:hover, .button:hover {
+      background: var(--green);
+      color: var(--bg);
+      box-shadow: 0 0 16px #00ff7f88;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .wrap {
+      width: min(1050px, 92%);
+      margin: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #030604f0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .9rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: .25em;
+      color: var(--green);
+      text-decoration: none;
+      text-shadow: 0 0 10px #00ff7f88;
+    }
+
+    .links {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+    }
+
+    .links a::before { content: "./"; color: var(--green); }
+
+    .links a:hover { color: var(--green); }
+
+    .hero { padding: 4.5rem 0 3rem; }
+
+    .terminal-line { color: var(--muted); margin: 0; }
+    .terminal-line b { color: var(--green); font-weight: normal; }
+
+    .eyebrow {
+      color: var(--green);
+      letter-spacing: .15em;
+      font-size: .9rem;
+      margin-top: 1.5rem;
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 9vw, 5.5rem);
+      line-height: 1.05;
+      margin: .8rem 0;
+      color: var(--green);
+      text-shadow: 0 0 22px #00ff7f55;
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Glitch effect */
+    h1::before,
+    h1::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+    }
+
+    h1::before {
+      color: #00e5ff;
+      clip-path: inset(0 0 60% 0);
+      animation: glitch-a 4s infinite steps(1);
+    }
+
+    h1::after {
+      color: var(--danger);
+      clip-path: inset(60% 0 0 0);
+      animation: glitch-b 4s infinite steps(1);
+    }
+
+    @keyframes glitch-a {
+      0%, 92%, 100% { opacity: 0; }
+      93% { opacity: .8; transform: translate(-4px, 1px); }
+      96% { opacity: .8; transform: translate(3px, -1px); }
+    }
+
+    @keyframes glitch-b {
+      0%, 94%, 100% { opacity: 0; }
+      95% { opacity: .8; transform: translate(4px, -1px); }
+      98% { opacity: .8; transform: translate(-3px, 1px); }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: .6em;
+      height: 1em;
+      background: var(--green);
+      vertical-align: -.12em;
+      margin-left: .15em;
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .intro {
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: .8rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    section { padding: 1.5rem 0; }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--green);
+    }
+
+    h2::before { content: "> "; color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      border-radius: 4px;
+      padding: 1.3rem;
+      overflow-wrap: anywhere;
+      transition: box-shadow .25s, border-color .25s, transform .25s;
+    }
+
+    .card:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 18px #00ff7f33;
+      transform: translateY(-3px);
+    }
+
+    .card h3 { margin: 0 0 .3rem; color: var(--green); }
+
+    .muted, time { color: var(--muted); font-size: .9rem; }
+
+    .stat {
+      color: var(--green);
+      font-size: 2.4rem;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+
+    .tag {
+      display: inline-block;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: .05rem .6rem;
+      font-size: .75rem;
+      margin: 0 .4rem .6rem 0;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .entry-body {
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+
+    .empty {
+      padding: 1.5rem;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+    }
+
+    .empty::before { content: "$ "; color: var(--green); }
+
+    .proof { display: inline-block; margin-top: .4rem; }
+
+    /* Achievements section */
+    .achievements {
+      background: var(--panel-2);
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      padding: 1.5rem;
+      box-shadow: 0 0 24px #00ff7f1f;
+    }
+
+    .achievements .grid { margin-top: 1rem; }
+
+    .award {
+      border-left-color: var(--accent);
+    }
+
+    .award .kind {
+      color: var(--accent);
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .snapshot {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .snapshot div {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .8rem 1rem;
+      background: var(--bg);
+    }
+
+    .snapshot strong {
+      display: block;
+      color: var(--green);
+      font-size: 1.6rem;
+    }
+
+    progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--green);
+    }
+
+    details {
+      margin: 2rem 0;
+      padding: 1.3rem;
+      border: 1px solid var(--green);
+      border-radius: 4px;
+      background: var(--panel);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    form {
+      display: grid;
+      gap: .9rem;
+      margin-top: 1rem;
+    }
+
+    label {
+      display: grid;
+      gap: .3rem;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #000;
+      color: var(--green);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: .75rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 8px #00ff7f55;
+    }
+
+    textarea { min-height: 140px; resize: vertical; }
+
+    .manage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding: .7rem 0;
+    }
+
+    .danger {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .danger:hover {
+      background: var(--danger);
+      color: #000;
+      box-shadow: 0 0 16px #ff4d7988;
+    }
+
+    footer {
+      padding: 2rem 0;
+      margin-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding-top: 2.5rem; }
+      .manage-row { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      h1::before, h1::after { animation: none; opacity: 0; }
+      .cursor { animation: none; }
+      .card, button, .button { transition: none; }
+      .card:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Main navigation">
+      <a class="brand" href="#">ABYSS_</a>
+      <div class="links">
+        <a href="#about">about</a>
+        <a href="#achievements">achievements</a>
+        <a href="#skills">skills</a>
+        <a href="#log">log</a>
+        <a href="#projects">projects</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="terminal-line"><b>abyss@portfolio:~$</b> whoami</p>
+      <p class="eyebrow">CYBERSECURITY // LEARNING IN PUBLIC</p>
+      <h1 data-text="Derek Stevenson">Derek Stevenson</h1><span
+        class="cursor" aria-hidden="true"></span>
+      <p class="intro">
+        Online, I go by Abyss. I'm starting my cybersecurity journey
+        and documenting what I learn—one concept, lab, and project
+        at a time.
+      </p>
+      <div class="actions">
+        <a class="button" href="#achievements">View achievements</a>
+        <a class="button" href="#log">Read my journey</a>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>about</h2>
+      <div class="card">
+        <p>
+          I'm new to cybersecurity, and this is my space to track
+          progress honestly. I'll share my notes, mistakes, useful
+          resources, and the skills I build along the way.
+        </p>
+        <p class="muted">
+          My approach: understand the basics, practice in authorized
+          environments, and explain what I've learned in my own words.
+        </p>
+      </div>
+    </section>
+
+    <section id="achievements">
+      <div class="achievements">
+        <h2>achievements</h2>
+        <p class="muted">
+          A quick snapshot for recruiters and hiring managers:
+          certifications, courses, labs, CTFs, and milestones.
+          Proof links are included where available.
+        </p>
+
+        <div class="snapshot" aria-label="Progress snapshot">
+          <div><strong id="award-count">0</strong>Achievements</div>
+          <div><strong id="log-count">0</strong>Learning entries</div>
+          <div><strong id="skill-count">0</strong>Skills tracked</div>
+          <div><strong id="project-count">0</strong>Projects &amp; labs</div>
+        </div>
+
+        <div class="grid" id="award-list"></div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>skills</h2>
+      <p class="muted">
+        Self-assessed learning stages—not certifications or test scores.
+      </p>
+      <div class="grid" id="skill-list"></div>
+    </section>
+
+    <section id="log">
+      <h2>learning_log</h2>
+      <p class="muted">New discoveries, lab notes, and short blog posts.</p>
+      <div class="grid" id="log-list"></div>
+    </section>
+
+    <section id="projects">
+      <h2>projects_and_labs</h2>
+      <div class="grid" id="project-list"></div>
+    </section>
+
+    <details id="workspace">
+      <summary>[ personal workspace — add updates &amp; export ]</summary>
+      <p class="muted">
+        Changes save in this browser only. Export an updated website
+        and upload it to your host to share your latest progress.
+        This is a local editor, not a password-protected admin area.
+      </p>
+
+      <form id="entry-form">
+        <label>
+          Entry type
+          <select id="type">
+            <option value="log">Learning log / blog post</option>
+            <option value="skill">Skill</option>
+            <option value="project">Project / lab</option>
+            <option value="award">Achievement</option>
+          </select>
+        </label>
+
+        <label>
+          Title
+          <input
+            id="title"
+            required
+            maxlength="120"
+            placeholder="Example: Understanding DNS"
+          >
+        </label>
+
+        <label>
+          Notes
+          <textarea
+            id="body"
+            required
+            placeholder="What did you learn? What needs more practice?"
+          ></textarea>
+        </label>
+
+        <label>
+          Topic / tag
+          <input
+            id="tag"
+            maxlength="50"
+            placeholder="Example: Networking"
+          >
+        </label>
+
+        <label id="level-field" hidden>
+          Skill stage
+          <select id="level">
+            <option value="1">1 — Getting started</option>
+            <option value="2">2 — Learning the basics</option>
+            <option value="3">3 — Practicing in labs</option>
+            <option value="4">4 — Building independently</option>
+            <option value="5">5 — Confident explaining it</option>
+          </select>
+        </label>
+
+        <label id="kind-field" hidden>
+          Achievement type
+          <select id="kind">
+            <option>Certification</option>
+            <option>Course completed</option>
+            <option>Lab / room completed</option>
+            <option>CTF</option>
+            <option>Milestone</option>
+          </select>
+        </label>
+
+        <label id="link-field" hidden>
+          Proof link (optional)
+          <input
+            id="link"
+            type="url"
+            maxlength="300"
+            placeholder="https://..."
+          >
+        </label>
+
+        <button type="submit">Save entry</button>
+      </form>
+
+      <p id="status" role="status" aria-live="polite"></p>
+
+      <div class="actions">
+        <button id="export" type="button">Export website</button>
+      </div>
+
+      <h3>Manage entries</h3>
+      <p class="muted">
+        To revise an entry, remove it and add its updated version.
+      </p>
+      <div id="manage-list"></div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      abyss@portfolio:~$ Built to learn. Updated along the way.
+    </div>
+  </footer>
+
+  <!-- Your published entries are embedded here when you export. -->
+  <script type="application/json" id="portfolio-data">
+    {"version":"starter","entries":[]}
+  </script>
+
+  <script>
+    const get = (id) => document.getElementById(id);
+    const seed = JSON.parse(get("portfolio-data").textContent);
+    const storageKey = "abyss-portfolio-" + seed.version;
+    const stages = [
+      "",
+      "Getting started",
+      "Learning the basics",
+      "Practicing in labs",
+      "Building independently",
+      "Confident explaining it"
+    ];
+
+    let entries = seed.entries;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved)) entries = saved;
+    } catch {
+      // The embedded website data still works without local storage.
+    }
+
+    function message(text) {
+      get("status").textContent = text;
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(entries));
+        message("Saved in this browser. Export to back up or publish.");
+      } catch {
+        message("Browser storage unavailable. Export to keep your work.");
+      }
+      render();
+    }
+
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    // Only allow normal web links, never javascript: or similar.
+    function safeUrl(value) {
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function render() {
+      const groups = [
+        ["award", "award-list", "award-count"],
+        ["skill", "skill-list", "skill-count"],
+        ["log", "log-list", "log-count"],
+        ["project", "project-list", "project-count"]
+      ];
+
+      for (const [type, listId, countId] of groups) {
+        const list = get(listId);
+        list.replaceChildren();
+
+        const matching = entries
+          .filter((entry) => entry.type === type)
+          .slice()
+          .reverse();
+
+        get(countId).textContent = matching.length;
+
+        if (!matching.length) {
+          const text = type === "award"
+            ? "No achievements yet. The first one is coming."
+            : "Nothing added yet. My journey starts here.";
+          list.append(node("p", text, "empty"));
+        }
+
+        for (const entry of matching) {
+          const card = node(
+            "article",
+            undefined,
+            type === "award" ? "card award" : "card"
+          );
+
+          if (type === "award" && entry.kind) {
+            card.append(node("div", entry.kind, "kind"));
+          }
+
+          if (entry.tag) {
+            card.append(node("span", entry.tag, "tag"));
+          }
+
+          card.append(node("h3", entry.title));
+
+          const date = node("time", entry.date);
+          date.dateTime = entry.date;
+          card.append(date);
+          card.append(node("p", entry.body, "entry-body"));
+
+          if (type === "award" && entry.link) {
+            const href = safeUrl(entry.link);
+            if (href) {
+              const proof = node("a", "View proof →", "proof");
+              proof.href = href;
+              proof.target = "_blank";
+              proof.rel = "noopener noreferrer";
+              card.append(proof);
+            }
+          }
+
+          if (type === "skill") {
+            const level = Number(entry.level) || 1;
+            card.append(node("p", stages[level], "muted"));
+
+            const progress = document.createElement("progress");
+            progress.max = 5;
+            progress.value = level;
+            progress.setAttribute(
+              "aria-label",
+              entry.title + ": " + stages[level]
+            );
+            card.append(progress);
+          }
+
+          list.append(card);
+        }
+      }
+
+      const management = get("manage-list");
+      management.replaceChildren();
+
+      for (const entry of entries.slice().reverse()) {
+        const row = node("div", undefined, "manage-row");
+        row.append(node("span", entry.title + " [" + entry.type + "]"));
+
+        const remove = node("button", "Remove", "danger");
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove " + entry.title);
+
+        remove.addEventListener("click", () => {
+          if (!confirm("Remove this entry: " + entry.title + "?")) return;
+          entries = entries.filter((item) => item.id !== entry.id);
+          save();
+        });
+
+        row.append(remove);
+        management.append(row);
+      }
+    }
+
+    get("type").addEventListener("change", () => {
+      const type = get("type").value;
+      get("level-field").hidden = type !== "skill";
+      get("kind-field").hidden = type !== "award";
+      get("link-field").hidden = type !== "award";
+    });
+
+    get("entry-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const type = get("type").value;
+      const title = get("title").value.trim();
+      const body = get("body").value.trim();
+      if (!title || !body) return;
+
+      const now = new Date();
+      const localDate = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+        type,
+        title,
+        body,
+        tag: get("tag").value.trim(),
+        level: Number(get("level").value),
+        date: localDate
+      };
+
+      if (type === "award") {
+        entry.kind = get("kind").value;
+        entry.link = safeUrl(get("link").value.trim());
+      }
+
+      entries.push(entry);
+      save();
+
+      get("entry-form").reset();
+      get("level-field").hidden = true;
+      get("kind-field").hidden = true;
+      get("link-field").hidden = true;
+    });
+
+    get("export").addEventListener("click", () => {
+      const copy = document.documentElement.cloneNode(true);
+
+      const snapshot = {
+        version: Date.now().toString(),
+        entries
+      };
+
+      // Escape "<" so notes cannot close the embedded script element.
+      copy.querySelector("#portfolio-data").textContent =
+        JSON.stringify(snapshot).replace(/</g, "\\u003c");
+
+      copy.querySelector("#workspace").removeAttribute("open");
+      copy.querySelector("#status").textContent = "";
+
+      for (const field of copy.querySelectorAll("input")) {
+        field.removeAttribute("value");
+      }
+      copy.querySelector("textarea").textContent = "";
+
+      const html = "<!DOCTYPE html>\n" + copy.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "index.html";
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      message("Exported. Keep a backup and upload it to publish updates.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
